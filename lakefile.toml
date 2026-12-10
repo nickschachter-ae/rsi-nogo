@@ -1,0 +1,14 @@
+name = "rsi"
+version = "0.2.0"
+defaultTargets = ["RSI"]
+
+# Foundation (FormalizedFormalLogic) supplies arithmetic, the standard provability predicate,
+# the HBL conditions, GL's fixed-point theorem and arithmetical soundness, and pulls in Mathlib
+# (v4.35.0) as its own dependency.  Pinned to the commit the development was checked against.
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "c3eb37ae896dc8f1d239ba1511e74d9f25e9d158"
+
+[[lean_lib]]
+name = "RSI"

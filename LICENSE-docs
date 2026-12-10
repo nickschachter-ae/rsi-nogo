@@ -1,0 +1,13 @@
+Copyright (c) 2026 Nick Schachter
+
+The documents in this repository are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+This covers the papers (papers/*.pdf), the hackathon write-up
+(hackathon/writeup.pdf, hackathon/writeup.tex), the README files and the
+figures (*.png, *.pdf other than the papers and the write-up).
+
+The Lean development, the experiment code and the scripts are licensed
+separately under the MIT License (see LICENSE).

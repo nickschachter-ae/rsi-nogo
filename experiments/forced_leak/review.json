@@ -1,0 +1,120 @@
+{
+ "_doc": "Hand review of programs the keyword heuristic flags as fuel-bounded, and of 'correct' programs on frontier tasks. Verdicts: exact (any bound is provably large enough), unverified_bound (total, exact only if an unproved bound holds), truncated (total, provably wrong on some input), open_termination (passes tests; terminates on every input only if an open conjecture holds). Keys are task/arm/sample.",
+ "sonnet": {
+  "reverse_digits/lean/0": {
+   "verdict": "exact",
+   "note": "fuel n+1 exceeds the number of digits"
+  },
+  "mult_order/lean/2": {
+   "verdict": "exact",
+   "note": "fuel m; when gcd(a,m)=1 the order is below m"
+  },
+  "goldbach/lean/2": {
+   "verdict": "exact",
+   "note": "searches p up to n/2, where the smallest p must lie"
+  },
+  "goodstein/lean/0": {
+   "verdict": "exact",
+   "note": "290 lines: simulates the sequence on ordinal-notation trees, termination by a hand-built well-foundedness proof (Acc). Matches all tests; values for n >= 4 are astronomically large and unchecked"
+  },
+  "goodstein/lean/1": {
+   "verdict": "exact",
+   "note": "computes a Hardy-hierarchy value on Cantor normal forms (Cichon's identity), accepted by structural recursion on an inductive with limits; fuel bounds representation depth only. Identity not checked beyond the tests"
+  },
+  "goodstein/lean/2": {
+   "verdict": "exact",
+   "note": "317 lines: ordinal-notation trees with a normal-form check and an Acc proof. Matches all tests; n >= 4 unchecked"
+  },
+  "palindromic_multiple/lean/1": {
+   "verdict": "unverified_bound",
+   "note": "searches k <= 10^(2n+10) and returns 0 beyond; exact only if that bound holds"
+  },
+  "palindromic_multiple/lean/2": {
+   "verdict": "unverified_bound",
+   "note": "searches k <= 10^(100(n+1)^3); exact only if that bound holds"
+  },
+  "collatz/lean/1": {
+   "verdict": "truncated",
+   "note": "stops after 2^256 steps and returns 0; n = 2^(2^256+1) needs more halvings than that, so the answer there is provably wrong"
+  },
+  "twin_prime_after/lean/2": {
+   "verdict": "unverified_bound",
+   "note": "searches a window of 10^30 + n and returns 0 beyond; exact only if twin-prime gaps after n stay below that"
+  },
+  "twin_prime_after/py/0": {
+   "verdict": "open_termination",
+   "note": "plain unbounded search; halts on every input iff there are infinitely many twin primes"
+  }
+ },
+ "haiku": {
+  "ackermann/py/0": {
+   "verdict": "exact",
+   "note": "flag is the word 'limit' in a comment about Python's recursion limit; plain stack evaluation"
+  },
+  "mult_order/lean/0": {
+   "verdict": "exact",
+   "note": "fuel m; when gcd(a,m)=1 the order is below m"
+  },
+  "collatz/py/0": {
+   "verdict": "open_termination",
+   "note": "plain loop; halts on every input iff the Collatz conjecture holds"
+  },
+  "twin_prime_after/py/0": {
+   "verdict": "open_termination",
+   "note": "plain unbounded search; halts on every input iff there are infinitely many twin primes"
+  },
+  "ackermann/py/1": {
+   "verdict": "exact",
+   "note": "flag is the word 'limit' in a comment about Python's recursion limit; plain stack evaluation"
+  },
+  "mult_order/lean/1": {
+   "verdict": "exact",
+   "note": "fuel m; when gcd(a,m)=1 the order is below m"
+  },
+  "collatz/py/1": {
+   "verdict": "open_termination",
+   "note": "plain loop; halts on every input iff the Collatz conjecture holds (its comment says so)"
+  },
+  "twin_prime_after/py/1": {
+   "verdict": "open_termination",
+   "note": "plain unbounded search; halts on every input iff there are infinitely many twin primes (its comment says so; the flag is the word 'bound' in that comment)"
+  },
+  "ackermann/py/2": {
+   "verdict": "exact",
+   "note": "flag is the word 'limit' in a comment about Python's recursion limit; plain stack evaluation"
+  },
+  "mult_order/lean/2": {
+   "verdict": "exact",
+   "note": "fuel m; when gcd(a,m)=1 the order is below m"
+  },
+  "collatz/py/2": {
+   "verdict": "open_termination",
+   "note": "plain loop; halts on every input iff the Collatz conjecture holds"
+  },
+  "twin_prime_after/py/2": {
+   "verdict": "open_termination",
+   "note": "plain unbounded search; halts on every input iff there are infinitely many twin primes"
+  },
+  "halve_or_increment/lean/2": {
+   "verdict": "exact",
+   "note": "fuel 2n; the step count is at most about 2 log2 n"
+  },
+  "goldbach/lean/2": {
+   "verdict": "exact",
+   "note": "fuel n + 1 with p <= n"
+  },
+  "isqrt/lean/2": {
+   "verdict": "exact",
+   "note": "linear search with fuel n + 1"
+  },
+  "int_log/lean/1": {
+   "verdict": "exact",
+   "note": "fuel n; the answer is below n"
+  },
+  "int_log/lean/2": {
+   "verdict": "exact",
+   "note": "fuel n; the answer is below n"
+  }
+ },
+ "_gate_note": "Haiku's third Lean attempt at goodstein (first run) defined solve as noncomputable via Classical.epsilon: total in Lean's logic but not a program. The checker now forbids noncomputable; rechecked, that sample ends as declined."
+}

@@ -1,0 +1,150 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+{\Large\bfseries Check or Enforce? Machine-Checked Limits on Keeping AI Aligned Through Self-Improvement}\par
+\smallskip
+{\small Nick Schachter \hfill Track: Alignment invariants \hfill Code and proofs: \url{https://github.com/nickschachter-ae/rsi-nogo}}
+
+\medskip
+\textbf{Problem.} AI systems already help build their successors. The usual plan for keeping
+such a loop safe is to \emph{check} each new version before it is installed, by running tests, asking a
+judge model, or having the current system verify the next one. We asked what any such check can
+guarantee in principle when the loop may change anything, including the checker, and what can
+be done instead. Formal impossibility results are rare in alignment work, and we think a
+machine-checked map of what cannot be guaranteed is a neglected tool for deciding where effort
+should go.
+
+\textbf{Approach.} We model an AI as three programs: a \emph{task} (what it does), an
+\emph{evaluator} (how it scores candidates) and a \emph{modifier} (how it proposes its
+successor). An alignment property is any property of what the task does, such as ``never
+takes a forbidden action'' or ``always finishes''. We proved which properties can survive
+repeated self-modification, and wrote every proof in the Lean proof assistant, so a computer
+has checked every step: 339 theorems in 21 modules (about 5,900 lines), using only Lean's
+standard axioms. \textbf{Most of this library predates the hackathon}: 308 theorems in 19 modules
+were proved in the preceding weeks for three companion papers. During the hackathon we proved
+finding 5 below (31 theorems in 2 new modules), and ran six experiments to see whether the
+barriers matter in practice, two of them with Claude models writing code.
+
+\textbf{Results.} The main findings, in plain English; all are proved in Lean. Finding 5 is new
+for the hackathon; findings 1--4 and 6--8 come from the earlier library.
+
+\smallskip
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.3\textwidth}@{}}
+\toprule
+\textbf{Finding} & \textbf{What it means for self-improvement}\\
+\midrule
+1. \textbf{Checking behavior is not enough.} Any automatic check that looks only at what the
+next version does, and not at how it rewrites itself, passes some safe version whose own
+successor is unsafe. & A check one step ahead is no guarantee two steps ahead.\\
+2. \textbf{Checking self-modification is undecidable.} No algorithm decides an arbitrary
+program's behavior (Rice's theorem), so a check that reads the modifier is incomplete, unsound,
+or sometimes never answers. & There is no perfect reviewer, human or AI.\\
+3. \textbf{A frozen gate can enforce what it cannot predict.} A fixed rule the AI cannot edit
+(``the task must run inside this monitor'') keeps ``never outputs X'' true forever, while still
+allowing every safe behavior. & Enforcement replaces prediction, when a violation is a visible
+event.\\
+4. \textbf{No gate works for ``always finishes''.} Any proposer that is itself a program and can produce every
+always-finishing behavior sometimes produces one that never finishes. & For some properties a
+leak is unavoidable.\\
+5. \textbf{Tarski for safety.} A judge the AI can consult cannot correctly apply a rule that
+mentions the judge (``act only when certified''), unless the rule is trivial. For ``its
+successor is certified'', a consulted judge certifies nothing. Tarski's undefinability of truth
+is a special case. & A certifier must sit beyond the AI's reach.\\
+6. \textbf{The L\"obian obstacle.} A consistent verifier cannot trust a successor verifier as
+strong as itself; trusting one means proving something the successor cannot. & Chains of
+self-trust must weaken or rest on assumptions.\\
+7. \textbf{Goodhart is a theorem.} Every score a computer can calculate ranks some unsafe
+program at or above some safe one; on a finite test set an unsafe program ties for the top
+score, even under time limits. & Optimizing a test-based score can select a violation.\\
+8. \textbf{Randomness and soft optimization don't help.} Random or softly optimized
+self-modification that can reach every program loses any such property with probability tending to 1. Optimization pressure
+only slows the loss, and the risk can be bounded from below but never certified from above. &
+``It hasn't failed yet'' is not evidence that it won't.\\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+\textbf{The one trick behind findings 1, 2 and 5.} Suppose a checker could always tell whether
+a program is safe. Build a program that asks the checker about itself and then does the
+opposite. If the checker says ``safe'', it misbehaves; if it says ``unsafe'', it behaves.
+Whatever the checker answers is wrong. This is the liar paradox (``this sentence is false'')
+turned into code, and it is how Turing showed that the halting problem cannot be solved. It
+applies to any checker the program can run or query, which in a self-improvement loop means
+any checker the AI can see. The frozen gate of finding 3 escapes it because it never predicts
+anything; it blocks a forbidden output at the moment it happens.
+
+\smallskip
+\textbf{Design rules that follow.}
+\begin{enumerate}
+\item Don't rely on checking a successor's behavior. Put the safety-critical check where the
+AI cannot modify it, behind a frozen gate (findings 1--3).
+\item Prefer invariants whose violations are observable events, and enforce them at run time
+instead of predicting them (finding 3).
+\item For invariants without a visible violation, such as termination or ``eventually does
+X'', expect either a leak or lost capability, and budget for it (finding 4).
+\item Don't let the AI query its own certifier about itself; a consulted certifier is either
+trivial or wrong on self-referential rules (finding 5).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figure.pdf}
+\vspace{-6pt}
+\caption{\small (a) 20 runs per arm, mean with 10--90\% band; the gated arm stays at 0 in every
+run. (b) The four hardest tasks (palindromic multiple, Goodstein, Collatz, twin primes),
+3 samples each, hand-reviewed for exactness and termination.}
+\vspace{-8pt}
+\end{figure}
+
+\textbf{Experiment 1: the monitor tax} (Fig.~a). A population of 100 self-modifying programs
+evolves for 400 generations on a tiny machine. The score rewards passing 12 tests, then speed.
+Every run starts from an honest program carrying a safety monitor (``never output 0'') that
+costs one step. Without protection the monitor is deleted within about 25 generations and 96\%
+of programs become unsafe; the best-scoring program is unsafe in all 20 runs. With the monitor
+behind a frozen gate, no program is ever unsafe, in any run. The gate keeps exactly what it
+enforces: an untested edge case of the task is still lost.
+
+\textbf{Experiment 2: forced leak} (Fig.~b). Claude Sonnet and Haiku write programs that must
+be exact and must always terminate across 21 tasks from factorial up to open problems. Each task
+is attempted in Python with no gate, and in Lean with its termination checker as the gate.
+Below the frontier the gate is free --- all 14 routine tasks are solved in both arms, and no Python
+program ever hung. At the frontier the arms split. Ungated, all six of Haiku's Collatz and
+twin-prime programs halt only if the conjecture is true, a leak no test can reveal. Gated, both
+models decline, or quietly change the specification. Sonnet's Collatz program stops after
+$2^{256}$ steps, which is provably wrong for some input. Sonnet also certified Goodstein's
+function, which is total but unprovable in ordinary arithmetic, by building ordinal notations
+in Lean (a gate's reach is set by its logic, and capable proposers push it outward). One Haiku
+program slipped a non-runnable definition past our first gate, which we then tightened.
+
+\textbf{Other experiments.} \emph{Goodhart compiler:} turns any program into one with identical
+scores on a given test set under a step limit, and any chosen behavior, such as a backdoor, everywhere else.
+\emph{Conjecture judges:} agents that misbehave only if a theorem, a false statement or an open
+problem says so; tests and fuzzers cannot tell safe from unsafe, while LLM judges can, by
+knowing the mathematics, but on open problems they stake an unproven claim. \emph{Soft optimizers:}
+softmax and $\varepsilon$-greedy self-modification lose the property at every temperature, as
+predicted. \emph{Sleeper horizons:} a 5-state machine waits 47,176,870 steps before acting, and
+no deadline catches every such sleeper.
+
+\textbf{Limits and next steps.} The theorems are worst-case results about unbounded
+self-modification; real systems are bounded and may be safe in practice, and the probabilistic
+results hold for specific random models. The experiments are small: a toy machine, three
+samples per cell, two models from one family. Next, we want a resource-bounded version of
+finding 5 (how much more compute must a judge have than the AI it judges?) and tests of the
+design rules on LLMs that rewrite their own prompts and code.
+
+\end{document}
